@@ -5,7 +5,8 @@ import Transaction from '@/models/Transaction';
 import { buildOrderMessage } from '@/lib/telegram/orderMessage';
 import { sendBaleMessage } from '@/lib/telegram/sendMessage';
 
-const sandboxMode = true;
+// zarinpal init
+const sandboxMode = process.env.ZARINPAL_SANDBOX === 'true';
 
 const zarinpal = new ZarinPal({
     merchantId: process.env.ZARINPAL_MERCHANT,

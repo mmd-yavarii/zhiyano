@@ -3,9 +3,12 @@ import { ZarinPal } from 'zarinpal-node-sdk';
 import Transaction from '@/models/Transaction';
 import connectDB from '@/lib/db';
 
+// zarinpal init
+const sandboxMode = process.env.ZARINPAL_SANDBOX === 'true';
+
 const zarinpal = new ZarinPal({
     merchantId: process.env.ZARINPAL_MERCHANT,
-    sandbox: true,
+    sandbox: sandboxMode,
 });
 
 export default async function handler(req, res) {

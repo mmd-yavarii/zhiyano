@@ -6,7 +6,8 @@ import Image from 'next/image';
 
 function ProductCard({ data }) {
     const isDiscount = !!data.discount;
-    const colors = data.sizes.map((i) => i.color);
+
+    const colors = [...new Set((data.sizes || []).map((item) => item.color).filter(Boolean))];
 
     const finalPrice = isDiscount ? applyDiscount(data.price, data.discount) : data.price;
 
@@ -17,77 +18,120 @@ function ProductCard({ data }) {
     return (
         <div
             className="
-                group relative w-full sm:w-52
-                rounded-3xl overflow-hidden
-                bg-white
-                border border-black/5
-                shadow-sm
-                transition-all duration-300
-                hover:-translate-y-1
-            "
+            group relative w-full h-full
+            flex flex-col
+            overflow-hidden
+            rounded-2xl
+            bg-white
+            border border-gray-100
+            shadow-sm
+            transition-all duration-300
+            hover:-translate-y-1 hover:shadow-lg
+        "
         >
-            {/* Glow */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 bg-gradient-to-b from-transparent via-transparent to-black/5 pointer-events-none" />
-
             {/* Image */}
-            <div className="overflow-hidden bg-gray-50 relative">
+            <div
+                className="
+                relative w-full aspect-square
+                shrink-0 overflow-hidden
+                bg-gray-50
+            "
+            >
                 <Image
                     src={data.images?.[0]?.url || '/placeholder.png'}
                     alt={data.title}
-                    width={500}
-                    height={500}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     className={`
-                        w-full aspect-square object-cover
-                        group-hover:scale-[1.06]
-                        transition-transform duration-500 ease-out
+                        object-cover
+                        transition-transform duration-500
+                        group-hover:scale-105
                         ${isOutOfStock ? 'opacity-50 grayscale' : ''}
                     `}
                 />
 
-                {/* Out of stock badge */}
+                {/* Out of stock */}
                 {isOutOfStock && (
-                    <div className="absolute top-3 left-3 z-10">
-                        <span className="bg-black/80 text-white text-[11px] font-medium px-2.5 py-1 rounded-full backdrop-blur-sm">ناموجود</span>
-                    </div>
+                    <span
+                        className="
+                        absolute top-3 left-3 z-10
+                        rounded-full bg-black/80
+                        px-3 py-1
+                        text-[10px] font-medium text-white
+                    "
+                    >
+                        ناموجود
+                    </span>
                 )}
 
-                {/* Discount badge */}
+                {/* Discount */}
                 {isDiscount && (
-                    <div className="absolute top-3 right-3 z-10 bg-[#6D071A] text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg shadow-[#6D071A]/30 border border-white/20 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-                        <span>-{data.discount}% OFF</span>
-                    </div>
+                    <span
+                        className="
+                        absolute top-3 right-3 z-10
+                        rounded-full bg-[#6D071A]
+                        px-3 py-1
+                        text-[10px] font-bold text-white
+                        shadow-md
+                    "
+                    >
+                        {data.discount}% تخفیف
+                    </span>
                 )}
             </div>
 
-            <div className="p-3 sm:p-4 flex flex-col gap-2">
+            {/* Content */}
+            <div
+                className="
+                flex flex-1 flex-col
+                p-3 sm:p-4
+            "
+            >
                 {/* Title */}
-                <p className="text-[13px] sm:text-sm font-medium text-gray-900 line-clamp-2 leading-5">
-                    {data.brand.name} {data.title}
-                </p>
+                <div className="min-h-10 mb-3">
+                    <p
+                        className="
+                        text-xs sm:text-sm
+                        font-semibold text-gray-800
+                        leading-5
+                        line-clamp-2
+                    "
+                    >
+                        {data.brand?.name} {data.title}
+                    </p>
+                </div>
 
                 {/* Price */}
-                <div className="flex flex-col">
-                    {isDiscount ? (
-                        <>
-                            <p className="line-through text-gray-400 text-[11px]">{data.price.toLocaleString()} ریال</p>
-                            <p className="text-[#6D071A] font-semibold text-sm">{finalPrice.toLocaleString()} ریال</p>
-                        </>
-                    ) : (
-                        <>
-                            <p className="line-through text-gray-400 text-[11px] opacity-0">..</p>
-                            <p className="text-gray-900 font-semibold text-sm">{data.price.toLocaleString()} ریال</p>
-                        </>
-                    )}
+                <div className="min-h-[46px] flex flex-col justify-end mb-3">
+                    {isDiscount && <p className="text-[11px] text-gray-400 line-through">{data.price.toLocaleString()} ریال</p>}
+
+                    <p
+                        className={`
+                        text-sm font-bold
+                        ${isDiscount ? 'text-[#6D071A]' : 'text-gray-900'}
+                    `}
+                    >
+                        {finalPrice.toLocaleString()} ریال
+                    </p>
                 </div>
 
                 {/* Colors */}
-                <div className="flex items-center justify-between">
+                <div
+                    className="
+                    h-6 flex items-center justify-between
+                    mb-3
+                "
+                >
                     <div className="flex items-center">
                         {colors.slice(0, 3).map((color, index) => (
-                            <div
-                                key={index}
-                                className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-white shadow-sm -ml-1 first:ml-0"
+                            <span
+                                key={`${color}-${index}`}
+                                className="
+                                    -ml-1 first:ml-0
+                                    h-4 w-4 rounded-full
+                                    border-2 border-white
+                                    shadow-sm
+                                "
                                 style={{ backgroundColor: color }}
                             />
                         ))}
@@ -100,22 +144,19 @@ function ProductCard({ data }) {
                 <Link
                     href={`/product/${data._id}`}
                     className="
-                        mt-2 flex items-center justify-center gap-2
-                        rounded-2xl py-2.5
-                        text-xs sm:text-sm font-medium
+                        mt-auto
+                        flex w-full items-center justify-center gap-2
+                        rounded-xl
+                        bg-[#6D071A] hover:bg-[#520515]
+                        py-2.5
+                        text-xs sm:text-sm font-medium text-white
                         transition-all duration-200
-                        shadow-md
                         active:scale-[0.98]
-                        hover:shadow-lg
                     "
-                    style={{
-                        backgroundColor: '#6D071A',
-                        color: 'white',
-                    }}
                 >
-                    <span>{isOutOfStock ? 'مشاهده محصول (ناموجود)' : 'افزودن به سبد'}</span>
+                    <span>{isOutOfStock ? 'مشاهده محصول' : 'افزودن به سبد'}</span>
 
-                    {!isOutOfStock && <FiShoppingCart className="w-4 h-4" />}
+                    {!isOutOfStock && <FiShoppingCart className="h-4 w-4" />}
                 </Link>
             </div>
         </div>

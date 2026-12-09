@@ -1,10 +1,10 @@
-const sandboxMode = true;
-
 import Transaction from '@/models/Transaction';
 import { ZarinPal } from 'zarinpal-node-sdk';
 import connectDB from '@/lib/db';
 
 // zarinpal init
+const sandboxMode = process.env.ZARINPAL_SANDBOX === 'true';
+
 const zarinpal = new ZarinPal({
     merchantId: process.env.ZARINPAL_MERCHANT,
     sandbox: sandboxMode,
